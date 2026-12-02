@@ -24,6 +24,8 @@ import Image from "next/image";
 import { withBasePath } from '@/lib/base-path';
 
 export default function Home() {
+  const promoVideo = withBasePath('/static/videos/mixmeasurebuddy-promo.mp4');
+
   // @ts-ignore
     return (
     <div className="flex flex-col w-full items-center fancy-overlay">
@@ -38,6 +40,33 @@ export default function Home() {
             withBackground
         />
 
+        <section className="narrow-container py-16 md:py-24" aria-labelledby="promo-heading">
+            <h2 id="promo-heading" className="text-3xl font-semibold sm:text-4xl">
+                See MixMeasureBuddy in action
+            </h2>
+            <p className="mt-4 md:text-xl">
+                Follow an alcohol-free Citrus Soda recipe and see how the LED ring guides each pour.
+            </p>
+            <video
+                className="mt-8 block aspect-video w-full rounded-md bg-black"
+                aria-label="MixMeasureBuddy promotional video"
+                controls
+                playsInline
+                preload="none"
+                poster={withBasePath('/static/videos/mixmeasurebuddy-promo.jpg')}
+                width={1920}
+                height={1080}
+            >
+                <source src={promoVideo} type="video/mp4" />
+                <track
+                    kind="captions"
+                    src={withBasePath('/static/videos/mixmeasurebuddy-promo.en.vtt')}
+                    srcLang="en"
+                    label="English"
+                />
+                <a href={promoVideo}>Download the MixMeasureBuddy promotional video</a>
+            </video>
+        </section>
 
         <MMBRecipeList
             className = ""
