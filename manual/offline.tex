@@ -1,0 +1,254 @@
+% MixMeasureBuddy offline manual. Build twice from manual/ with:
+% pdflatex -jobname=MixMeasureBuddy_Offline_Manual_A4 -halt-on-error offline.tex
+% Requires TeX Live or MiKTeX with TikZ, TeX Gyre Heros, qrcode and hyperref.
+% The assets/ directory contains the project illustrations and the vector OLED renders.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{graphicx,tikz,ragged2e,microtype,qrcode,etoolbox}
+% Project figure PDFs already declare their own transparency group.
+% Retain it when embedding instead of adding a second /Group entry.
+\makeatletter
+\patchcmd{\Gread@pdf}{\Gread@transgrouptrue}{\Gread@transgroupfalse}{}{}
+\makeatother
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[hidelinks,pdfencoding=auto,psdextra]{hyperref}
+\hypersetup{pdftitle={MixMeasureBuddy | Offline user manual},pdfauthor={MixMeasureBuddy documentation},
+ pdfsubject={Raspberry Pi Pico: calibration, guided mixing, scale mode and USB recipe transfer}}
+\definecolor{Ink}{HTML}{18251F}
+\definecolor{Green}{HTML}{225641}
+\definecolor{Muted}{HTML}{4B5F55}
+\definecolor{Rule}{HTML}{C8D1C9}
+\definecolor{Gold}{HTML}{FFD261}
+\definecolor{Pale}{HTML}{FFF4D6}
+\definecolor{Mist}{HTML}{F0F5F0}
+\color{Ink}\pagestyle{empty}\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}\renewcommand{\arraystretch}{1.1}
+\urlstyle{same}
+% Coordinates are millimetres from the upper left of an A4 sheet.
+\newcommand{\paperbegin}{\noindent\begin{tikzpicture}[remember picture,overlay]
+ \begin{scope}[shift={(current page.north west)},x=1mm,y=-1mm,line cap=round,line join=round]}
+\newcommand{\paperend}{\end{scope}\end{tikzpicture}\null}
+\newcommand{\words}[6]{\node[anchor=north west,inner sep=0pt,outer sep=0pt,
+ text width=#3mm,align=left,font=\fontsize{#4}{#5}\selectfont] at (#1,#2) {\RaggedRight #6};}
+\newcommand{\bodyat}[4]{\words{#1}{#2}{#3}{11.2}{14.4}{#4}}
+\newcommand{\smallat}[4]{\words{#1}{#2}{#3}{9.7}{12.7}{\color{Muted}#4}}
+\newcommand{\labelat}[4]{\words{#1}{#2}{#3}{8.25}{10}{\bfseries\color{Green}\textls[65]{#4}}}
+\newcommand{\headat}[4]{\words{#1}{#2}{#3}{15.3}{17.7}{\bfseries #4}}
+\newcommand{\art}[4]{\node[anchor=north west,inner sep=0pt,outer sep=0pt] at (#1,#2)
+ {\includegraphics[width=#3mm]{assets/#4}};}
+\newcommand{\screen}[4]{\art{#1}{#2}{#3}{screen_#4.pdf}}
+\newcommand{\ruleat}[3]{\draw[Rule,line width=.55pt](#1,#3)--(#2,#3);}
+\newcommand{\numb}[3]{\fill[Gold,rounded corners=1.1mm](#1,#2)rectangle ++(8,8);
+ \node[inner sep=0pt,outer sep=0pt,font=\bfseries\fontsize{11}{12}\selectfont]at({#1+4},{#2+4}){#3};}
+\newcommand{\stepat}[4]{\numb{#1}{#2}{#3}\headat{\fpeval{#1+11}}{\fpeval{#2+.7}}{87}{#4}}
+\newcommand{\panel}[5]{\fill[#5,rounded corners=1.8mm](#1,#2)rectangle(#3,#4);}
+\newcommand{\leader}[6]{\draw[Muted,line width=.75pt](#1,#2)--(#3,#4)--(#5,#6);
+ \fill[Gold,draw=Ink,line width=.6pt](#5,#6)circle[radius=1.35mm];}
+\newcommand{\folio}[1]{\ruleat{15}{195}{281}
+ \labelat{15}{285}{135}{MIXMEASUREBUDDY\quad /\quad OFFLINE USER MANUAL}
+ \words{168}{284.5}{27}{9}{10}{\hfill\bfseries #1\, /\, 8}}
+\newcommand{\inside}[4]{\clearpage\pdfbookmark[1]{#3}{section#1}\paperbegin
+ \labelat{15}{12}{130}{#2}\words{150}{12}{45}{8.25}{10}{\color{Muted}\hfill RASPBERRY PI PICO}
+ \ruleat{15}{195}{19}\words{14.6}{25}{180}{30}{33}{\bfseries #3}
+ \bodyat{15}{42}{179}{#4}\folio{#1}}
+% Close-up gesture drawing used for adding ice and for stirring the timed step.
+\newcommand{\glassline}{%
+ \draw[Ink,fill=white,line width=1.05pt](-8,0) ..controls(-8,-2.8)and(8,-2.8)..(8,0)
+ --(6.6,13) ..controls(5.4,15)and(-5.4,15)..(-6.6,13)--cycle;
+ \draw[Ink,line width=.75pt](-8,0)..controls(-7,2.4)and(7,2.4)..(8,0);
+ \draw[Rule,line width=.8pt](-5.5,4)--(-4.9,10);}
+\newcommand{\iceglass}[2]{\begin{scope}[shift={(#1,#2)}]
+ \glassline
+ \draw[Ink,fill=Pale,rotate around={-13:(-2,10)},line width=.75pt](-4,8) rectangle(0,12);
+ \draw[Ink,fill=Pale,rotate around={17:(3,8)},line width=.75pt](1,6)rectangle(5,10);
+ \draw[Ink,fill=Pale,rotate around={20:(1,-8)},line width=.85pt](-1.5,-10.5)rectangle(3.5,-5.5);
+ \draw[Green,-{Stealth[length=2mm]},line width=1.1pt](-4,-10)--(-4,-4);\end{scope}}
+\newcommand{\stirglass}[2]{\begin{scope}[shift={(#1,#2)}]
+ \glassline
+ \draw[Ink,line width=1.5pt](-.8,8)--(4.5,-8.7);
+ \fill[Ink,rotate around={-17:(-.8,8)}](-.8,8)ellipse[x radius=1.3mm,y radius=2.3mm];
+ \draw[Green,-{Stealth[length=2.1mm]},line width=1.05pt](-6,-6.5)..controls(-13,-12)and(9,-15)..(9,-9.6);
+ \end{scope}}
+\newcommand{\qrurl}[3]{\node[anchor=north west,inner sep=0pt,fill=white]at(#1,#2)
+ {\color{black}\qrcode[height=19mm,level=M]{#3}};}
+\begin{document}
+\pdfbookmark[0]{MixMeasureBuddy | Offline user manual}{offline}
+\paperbegin
+ \fill[Gold](0,0)rectangle(210,4);
+ \labelat{15}{13}{120}{ILLUSTRATED USER MANUAL}
+ \words{135}{13}{60}{8.25}{10}{\color{Muted}\hfill RASPBERRY PI PICO}
+ \words{14.5}{25}{180}{39}{41}{\bfseries MixMeasureBuddy}
+ \words{15}{46}{178}{22}{24}{Offline user manual}
+ \art{14}{60}{182}{cover_artwork.png}
+ \ruleat{15}{195}{202}
+ \labelat{15}{208}{39}{IN THIS GUIDE}
+ \bodyat{15}{218}{58}{\hyperlink{section3.1}{\textbf{03}\quad Calibrate}}
+ \bodyat{76}{218}{58}{\hyperlink{section4.1}{\textbf{04}\quad Mix a drink}}
+ \bodyat{138}{218}{57}{\hyperlink{section7.1}{\textbf{07}\quad Add recipes}}
+ \smallat{15}{230}{180}{For an assembled scale with firmware installed. Calibrate, mix and weigh using the front knob. Use USB to add recipes from a computer.}
+ \ruleat{15}{195}{249}
+ \qrurl{17}{255}{https://github.com/RBEGamer/MixMeasureBuddy}
+ \labelat{42}{256}{61}{SOURCE CODE}
+ \smallat{42}{263}{61}{\href{https://github.com/RBEGamer/MixMeasureBuddy}{github.com/RBEGamer/\\MixMeasureBuddy}}
+ \qrurl{110}{255}{https://rbegamer.github.io/MixMeasureBuddy/}
+ \labelat{135}{256}{60}{PROJECT WEBSITE}
+ \smallat{135}{263}{62}{\href{https://rbegamer.github.io/MixMeasureBuddy/}{rbegamer.github.io/\\MixMeasureBuddy/}}
+ \folio{1}
+\paperend
+
+\inside{2}{GETTING STARTED}{Meet the scale}{Set the scale on a firm, level surface. Clear the plate and connect USB power. When a saved recipe appears, the knob is ready to use.}
+ \art{49}{63}{119}{device_power.pdf}
+ \labelat{15}{63}{43}{WEIGHING PLATE}
+ \leader{19}{70}{43}{70}{87}{79}
+ \labelat{15}{127}{42}{OLED DISPLAY}
+ \leader{19}{124}{42}{124}{82}{108}
+ \labelat{158}{77}{38}{ROTARY KNOB}
+ \leader{190}{85}{164}{85}{122}{109}
+ \labelat{156}{133}{39}{LED RING}
+ \leader{184}{130}{166}{130}{140}{113}
+ \ruleat{15}{195}{144}
+ \headat{15}{150}{177}{Three ways to use the knob}
+ \art{22}{165}{35}{icon_turn.pdf}
+ \art{85}{165}{35}{icon_press.pdf}
+ \art{148}{165}{35}{icon_hold.pdf}
+ \headat{15}{204}{52}{Turn}
+ \headat{77}{204}{52}{Press}
+ \headat{139}{204}{55}{Hold}
+ \bodyat{15}{214}{53}{Browse recipes and menus, or change a value.}
+ \bodyat{77}{214}{52}{Select a menu item, confirm an action or zero the scale.}
+ \bodyat{139}{214}{55}{Hold for about one second to leave a mode or cancel a recipe.}
+ \panel{15}{249}{195}{273}{Mist}
+ \labelat{20}{254}{47}{READING THE FIGURES}
+ \smallat{70}{253}{120}{The dark panels reproduce the 128\,$\times$\,64 OLED in simulation. The colored ring around the base shows progress during a pour.}
+\paperend
+
+\inside{3}{FIRST USE\quad /\quad CALIBRATION}{Calibrate with a known mass}{Choose a known mass of at least 50~g in a 5~g increment. This example uses a 100~g reference weight.}
+ \stepat{15}{62}{1}{Open calibration}
+ \bodyat{15}{74}{70}{Turn to \textbf{SYSTEM} and press. Turn to \textbf{CALIBRATION} and press again.}
+ \screen{94}{62}{45}{system}
+ \draw[Ink,-{Stealth[length=2.2mm]},line width=1pt](141,74)--(146,74);
+ \screen{149}{62}{46}{calibration}
+ \ruleat{15}{195}{98}
+ \stepat{15}{105}{2}{Measure the empty plate}
+ \bodyat{15}{118}{72}{Clear the plate, leave it installed and press once. Keep the table still while the scale tares and measures.}
+ \art{92}{106}{49}{device_empty.pdf}
+ \screen{149}{108}{46}{clear}
+ \ruleat{15}{195}{151}
+ \stepat{15}{158}{3}{Set and place the mass}
+ \bodyat{15}{170}{71}{Turn to \textbf{100.0g} and press. At the placement prompt, center the weight on the plate and press once more. Keep it there through every pass.}
+ \screen{94}{165}{45}{ref}
+ \art{146}{161}{52}{device_weight.pdf}
+ \ruleat{15}{195}{207}
+ \stepat{15}{214}{4}{Verify the reading}
+ \bodyat{15}{227}{75}{After \textbf{SAVE CALIBRATION}, wait for the menu. Lift off the weight, open \textbf{SCALE} with the plate empty, then put the weight back.}
+ \screen{94}{222}{45}{save}
+ \screen{149}{222}{46}{100g}
+ \panel{15}{256}{195}{274}{Pale}
+ \smallat{20}{260}{170}{The display should read about 100~g. If it is far off or has the wrong sign, check the reference mass and repeat the calibration.}
+\paperend
+
+\inside{4}{GUIDED MIXING\quad /\quad BLACK RUSSIAN}{Choose a drink and add ice}{For one Black Russian, gather ice, 50~g of vodka, 25~g of coffee liqueur, a glass and a spoon. Start with the plate empty.}
+ \screen{15}{66}{53}{recipe}
+ \screen{78.5}{66}{53}{ingredients}
+ \screen{142}{66}{53}{quantity1}
+ \draw[Muted,-{Stealth[length=2mm]},line width=.9pt](70.5,80)--(75,80);
+ \draw[Muted,-{Stealth[length=2mm]},line width=.9pt](134,80)--(138.5,80);
+ \stepat{15}{101}{1}{Browse}
+ \stepat{78.5}{101}{2}{Review}
+ \stepat{142}{101}{3}{Set quantity}
+ \bodyat{15}{114}{53}{Turn to \textbf{Black Russian}. Press to open the recipe.}
+ \bodyat{78.5}{114}{53}{Check the ingredients. Press once to continue.}
+ \bodyat{142}{114}{52}{Choose \textbf{1x} and press. At 2x, both pour targets double.}
+ \ruleat{15}{195}{144}
+ \stepat{15}{152}{4}{Place the empty glass}
+ \art{13}{165}{65}{device_glass.pdf}
+ \screen{87}{167}{45}{glass}
+ \bodyat{87}{196}{105}{Center the glass. A load increase over 50~g starts taring automatically. For a lighter glass, press once to start. Give the scale a few seconds to settle.}
+ \ruleat{15}{195}{221}
+ \stepat{15}{228}{5}{Add the ice, then press once}
+ \iceglass{39}{253}
+ \bodyat{67}{243}{125}{When the ring settles to one solid color, fill the glass with ice and press once. The glass prompt can stay on screen during this step. Wait for \textbf{ADD / Vodka} before pouring.}
+\paperend
+
+\inside{5}{GUIDED MIXING\quad /\quad BLACK RUSSIAN}{Pour, stir and serve}{Keep the glass on the plate. The OLED names the ingredient. Follow the LED ring for the amount and pause while the scale zeros between ingredients.}
+ \art{13}{63}{77}{device_pour.pdf}
+ \screen{99}{67}{43}{vodka}
+ \screen{152}{67}{43}{coffee}
+ \draw[Muted,-{Stealth[length=2mm]},line width=.9pt](144.5,78.5)--(149.5,78.5);
+ \stepat{98}{96}{6}{Pour each ingredient}
+ \bodyat{99}{109}{94}{For 1x, pour \textbf{50~g vodka}. Stop as the ring fills. When \textbf{Coffee Liqueur} appears, pour \textbf{25~g}. Each pour advances automatically as its target is crossed.}
+ \ruleat{15}{195}{145}
+ \art{25}{151}{24}{ring_quarter.pdf}\art{89}{151}{24}{ring_nearly.pdf}\art{153}{151}{24}{ring_full.pdf}
+ \labelat{16}{178}{55}{POUR STEADILY}\labelat{78}{178}{62}{SLOW TO A TRICKLE}\labelat{145}{178}{50}{STOP POURING}
+ \ruleat{15}{195}{188}
+ \stepat{15}{195}{7}{Stir for 10 seconds}
+ \stirglass{34}{221}
+ \screen{53}{210}{40}{stir}
+ \bodyat{104}{210}{91}{Stir gently while the ring tracks the timer. The timed step ends automatically.}
+ \ruleat{15}{195}{239}
+ \stepat{15}{246}{8}{Lift and serve}
+ \screen{102}{248}{39}{enjoy}
+ \art{150}{247}{20}{ring_done.pdf}
+ \smallat{15}{259}{79}{\textbf{ENJOY} and a green ring mark the finish. Lift the glass. The menu returns after about two seconds.}
+\paperend
+
+\inside{6}{EVERYDAY WEIGHING}{Use scale mode}{Weigh any ingredient in grams. Taring sets the current load to zero, so you can measure the contents of a glass or bowl on their own.}
+ \stepat{15}{65}{1}{Open SCALE}
+ \bodyat{15}{78}{74}{Clear the plate, turn to \textbf{SCALE} in the main menu and press. The scale zeros the current load on entry.}
+ \screen{107}{66}{70}{scale_preview}
+ \ruleat{15}{195}{116}
+ \stepat{15}{124}{2}{Tare the glass}
+ \bodyat{15}{137}{74}{Center the empty glass on the plate. Press once and let the display settle at zero.}
+ \art{94}{121}{55}{device_tare.pdf}
+ \screen{152}{130}{43}{zero}
+ \ruleat{15}{195}{174}
+ \stepat{15}{182}{3}{Add and read}
+ \bodyat{15}{196}{74}{Add the ingredient and read the display. Here, \textbf{0120g} means 120~g added since the last tare.}
+ \screen{107}{183}{70}{120g}
+ \panel{15}{235}{195}{272}{Mist}
+ \headat{21}{241}{85}{Another ingredient?}
+ \bodyat{21}{251}{166}{Keep the glass in place and press once to zero it again. Hold the knob for about one second to leave SCALE. Keep the total load within the rating of your installed load cell.}
+\paperend
+
+\inside{7}{CUSTOM RECIPES\quad /\quad USB}{Add a recipe over USB}{Use a USB data cable and Thonny on a computer. The source bundle includes \texttt{Citrus\_Soda.recipe}, a ready-to-copy alcohol-free example.}
+ \art{18}{60}{169}{usb_files.pdf}
+ \ruleat{15}{195}{119}
+ \stepat{15}{126}{1}{Connect}
+ \bodyat{15}{138}{77}{Connect the Pico normally and select the MicroPython (Raspberry Pi Pico) interpreter in Thonny. Stop the running program and open the Files pane.}
+ \stepat{109}{126}{2}{Copy the file}
+ \bodyat{109}{138}{86}{Back up the device's \texttt{/data} folder. In the Pico file pane, open \texttt{/data}. In the computer pane, right-click \texttt{Citrus\_Soda.recipe} and upload it there.}
+ \ruleat{15}{195}{177}
+ \stepat{15}{184}{3}{Restart and check}
+ \bodyat{15}{196}{82}{Power-cycle the scale. Turn to \textbf{Citrus Soda}. At 1x, the recipe guides you through 20~g of lemon juice, 120~g of soda water and a five-second stir.}
+ \screen{119}{186}{62}{citrus_soda}
+ \panel{15}{232}{195}{273}{Pale}
+ \labelat{20}{238}{76}{MAKING YOUR OWN FILE}
+ \bodyat{20}{246}{169}{Copy the example and choose a unique \texttt{.recipe} filename. The scale rewrites bundled files on startup. Use these JSON action codes in your copy.}
+ \smallat{20}{263}{170}{\textbf{0}\quad Weigh in grams\qquad \textbf{1}\quad Confirm by pressing\qquad \textbf{2}\quad Wait for a positive number of seconds}
+\paperend
+
+\inside{8}{QUICK REFERENCE}{Troubleshooting}{RESTORE FIRMWARE can erase custom recipes. Back up \texttt{/data}, including \texttt{SETTINGS.json}, before using this command.}
+ \labelat{15}{61}{62}{WHAT YOU SEE}\labelat{83}{61}{112}{WHAT TO DO}
+ \ruleat{15}{195}{69}
+ \headat{15}{75}{62}{Still asking for the glass}
+ \bodyat{83}{75}{111}{For a light glass, press once to start taring. In the Black Russian recipe, wait for the ring to settle to one color, add the ice and press once. Wait for \textbf{ADD / Vodka}.}
+ \ruleat{15}{195}{102}
+ \headat{15}{108}{62}{Skipped a pour}
+ \bodyat{83}{108}{111}{A short press skips a weighing step. To start over, hold the knob for about one second, empty the glass and reselect the recipe.}
+ \ruleat{15}{195}{133}
+ \headat{15}{139}{62}{Wrong or drifting weight}
+ \bodyat{83}{139}{111}{Check that the plate moves freely and the surface is steady. Tare the empty glass for a zero error. If a known mass reads incorrectly, recalibrate on page~3.}
+ \ruleat{15}{195}{165}
+ \headat{15}{171}{62}{Missing custom recipe}
+ \bodyat{83}{171}{111}{Check the exact \texttt{.recipe} extension, valid JSON and a nonempty steps list. Confirm the file is in \texttt{/data} and restart. A fitted, mounted SD card supplies that folder.}
+ \ruleat{15}{195}{198}
+ \headat{15}{204}{62}{Pico appears as a boot drive}
+ \bodyat{83}{204}{111}{Unplug and reconnect normally with BOOTSEL released. Use Thonny's device file pane for recipes. The boot drive accepts UF2 firmware files.}
+ \panel{15}{235}{195}{256}{Mist}
+ \smallat{20}{241}{170}{\textbf{After use}\quad Disconnect power and wipe the exterior. Keep liquid out of the knob, display and USB port. Let the scale dry before reconnecting it.}
+ \smallat{15}{263}{178}{\href{https://github.com/RBEGamer/MixMeasureBuddy/tree/c65b9effc2731f4830e0f641e743ae887ce436a9/src/firmware/src}{Firmware c65b9ef}\quad /\quad Illustrated for the rotary-knob build. OLED images are simulated from the firmware.}
+\paperend
+\end{document}
