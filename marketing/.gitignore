@@ -1,0 +1,4 @@
+# Local Python build files
+__pycache__/
+*.py[cod]
+.venv/
