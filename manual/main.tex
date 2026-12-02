@@ -1,0 +1,336 @@
+% MixMeasureBuddy illustrated user manual -- A4, fourteen pages.
+% Compile twice from this directory:
+%   pdflatex -interaction=nonstopmode -halt-on-error main.tex
+%   pdflatex -interaction=nonstopmode -halt-on-error main.tex
+% Requires a normal TeX Live / MiKTeX installation. No shell escape is used.
+% All running text is editable LaTeX; assets contain individual vector figures.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper,margin=15mm]{geometry}
+\usepackage{graphicx,xcolor,tikz,ragged2e,microtype,xfp,fancyvrb}
+\usetikzlibrary{calc,arrows.meta}
+\usepackage[pdfencoding=auto,psdextra,hidelinks,breaklinks=true]{hyperref}
+\usepackage{qrcode}
+\hypersetup{pdftitle={MixMeasureBuddy Illustrated User Manual},
+  pdfsubject={A4 user manual with calibration, recipes and scale mode},
+  pdfauthor={MixMeasureBuddy documentation},
+  pdfcreator={pdfLaTeX},bookmarksopen=true}
+\definecolor{Ink}{HTML}{17201D}
+\definecolor{Muted}{HTML}{5D6862}
+\definecolor{Line}{HTML}{D6DCD5}
+\definecolor{Light}{HTML}{F3F4EF}
+\definecolor{Yellow}{HTML}{FFD449}
+\definecolor{Green}{HTML}{43A66D}
+\definecolor{Red}{HTML}{CF5141}
+\color{Ink}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\urlstyle{same}
+
+% Fixed editorial grid in PDF points. This preserves figure/caption pairs and
+% generous white space while leaving every text block directly editable.
+\newcommand{\At}[6]{%
+  \node[anchor=north west,inner sep=0pt,outer sep=0pt,text width=#3bp,
+    align=left,font=\fontsize{#4bp}{#5bp}\selectfont]
+    at ([xshift=#1bp,yshift=-#2bp]current page.north west)
+    {\RaggedRight #6};}
+\newcommand{\Txt}[4]{\At{#1}{#2}{#3}{11.5}{16.4}{#4}}
+\newcommand{\Small}[4]{\At{#1}{#2}{#3}{10.3}{14.8}{\color{Muted}#4}}
+\newcommand{\Img}[4]{%
+  \node[anchor=north west,inner sep=0pt,outer sep=0pt]
+    at ([xshift=#1bp,yshift=-#2bp]current page.north west)
+    {\includegraphics[width=#3bp]{assets/#4}};}
+\newcommand{\Rule}[5]{%
+  \draw[#5,line width=.7bp]
+  ([xshift=#1bp,yshift=-#2bp]current page.north west)--
+  ([xshift=#3bp,yshift=-#4bp]current page.north west);}
+\newcommand{\Arrow}[4]{%
+  \draw[Ink,line width=1.5bp,-{Stealth[length=5bp]}]
+  ([xshift=#1bp,yshift=-#2bp]current page.north west)--
+  ([xshift=#3bp,yshift=-#4bp]current page.north west);}
+\newcommand{\Mark}[4][Yellow]{%
+  \node[circle,fill=#1,minimum size=26bp,inner sep=0pt,
+    font=\fontsize{12bp}{14bp}\selectfont\bfseries]
+  at ([xshift=#3bp,yshift=-#4bp]current page.north west){#2};}
+\newcommand{\Step}[6]{%
+  \Mark{#4}{\fpeval{#1+13}}{\fpeval{#2-4}}
+  \At{\fpeval{#1+36}}{\fpeval{#2-12}}{\fpeval{#3-36}}{13.4}{17}{\bfseries #5}
+  \Txt{#1}{\fpeval{#2+17}}{#3}{#6}}
+\newcommand{\Note}[5]{%
+  \At{#1}{\fpeval{#2-10}}{#3}{10.5}{14}{\bfseries #4}
+  \Small{#1}{\fpeval{#2+10}}{#3}{#5}}
+\newcommand{\Sim}[4]{%
+  \Img{#1}{#2}{#3}{screen_#4.pdf}
+  \At{#1}{\fpeval{#2+#3*144/272+12}}{#3}{7.2}{9}{%
+    \color{Muted}\bfseries SIMULATED OLED\quad /\quad 128 x 64}}
+\newcommand{\ManualPage}[3]{%
+  \clearpage\pdfbookmark[1]{#2}{page:#1}
+  \begin{tikzpicture}[remember picture,overlay]
+  \At{44}{29}{507}{8.5}{11}{\bfseries MIXMEASUREBUDDY\quad /\quad #3}
+  \At{44}{62}{73}{46}{50}{\bfseries #1}
+  \At{129}{67}{425}{23}{27}{\bfseries #2}
+  \fill[Yellow] ([xshift=44bp,yshift=-115bp]current page.north west)
+    rectangle ++(65bp,-5bp);
+  \Rule{44}{782}{551}{782}{Line}
+  \At{44}{795}{420}{8}{10}{\color{Muted}MixMeasureBuddy\quad /\quad Illustrated user manual}
+  \At{505}{795}{46}{8}{10}{\color{Muted}\hfill #1 / 14}}
+\newcommand{\EndPage}{\end{tikzpicture}\null}
+
+\begin{document}
+\pdfbookmark[0]{MixMeasureBuddy user manual}{manual}
+\pdfbookmark[1]{Cover and project links}{page:01}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[Yellow] (current page.north west) rectangle
+    ([yshift=-12bp]current page.north east);
+  \At{44}{33}{505}{8.6}{11}{\bfseries ILLUSTRATED USER MANUAL}
+  \At{41}{68}{515}{40}{46}{\bfseries MixMeasureBuddy}
+  \At{44}{123}{510}{17}{23}{Using the smart cocktail scale}
+  \At{44}{151}{510}{10.3}{14}{Calibration, recipes and everyday weighing}
+  \Img{27}{177}{541}{cover_artwork.png}
+  \At{44}{596}{507}{8.3}{11}{\bfseries PROJECT LINKS}
+  % Both QR payloads are the complete, exact URLs, with black modules on white.
+  \node[anchor=north west,inner sep=8bp,fill=white]
+    at ([xshift=44bp,yshift=-617bp]current page.north west)
+    {\color{black}\qrcode[height=68bp,level=M]{https://github.com/RBEGamer/MixMeasureBuddy}};
+  \At{138}{630}{140}{12}{16}{\bfseries GitHub repository}
+  \At{138}{654}{145}{8.4}{12}{%
+    \href{https://github.com/RBEGamer/MixMeasureBuddy}{%
+    github.com/RBEGamer/\\MixMeasureBuddy}}
+  \node[anchor=north west,inner sep=8bp,fill=white]
+    at ([xshift=310bp,yshift=-617bp]current page.north west)
+    {\color{black}\qrcode[height=68bp,level=M]{https://rbegamer.github.io/MixMeasureBuddy/}};
+  \At{404}{630}{147}{12}{16}{\bfseries Project website}
+  \At{404}{654}{147}{8.4}{12}{%
+    \href{https://rbegamer.github.io/MixMeasureBuddy/}{%
+    rbegamer.github.io/\\MixMeasureBuddy/}}
+  \Rule{44}{751}{551}{751}{Line}
+  \At{44}{769}{507}{9}{13}{For an assembled device with firmware already installed}
+  \At{44}{795}{507}{8}{10}{\color{Muted}\bfseries ENGLISH\quad /\quad 02 DEC 2026\quad /\quad SOURCE SNAPSHOT 71d46f7}
+\EndPage
+
+\ManualPage{02}{Meet your MixMeasureBuddy}{START HERE}
+  \Img{125}{195}{355}{device_power.pdf}
+  \Mark[Light]{A}{91}{234}\Rule{104}{234}{253}{258}{Muted}
+  \At{44}{203}{150}{10.2}{13}{\bfseries Weighing plate}
+  \Mark[Light]{B}{76}{353}\Rule{89}{353}{203}{326}{Muted}
+  \At{44}{372}{150}{10.2}{13}{\bfseries OLED display}
+  \Mark[Light]{C}{498}{334}\Rule{485}{334}{342}{331}{Muted}
+  \At{409}{354}{119}{10.2}{13}{\bfseries Rotary knob}
+  \Mark[Light]{D}{481}{410}\Rule{468}{406}{365}{354}{Muted}
+  \At{451}{425}{100}{10.2}{13}{\bfseries LED ring}
+  \At{44}{452}{507}{8.5}{11}{\color{Muted}\bfseries ONE KNOB\quad /\quad THREE GESTURES}
+  \Img{70}{473}{108}{icon_turn.pdf}
+  \Img{251}{473}{108}{icon_press.pdf}
+  \Img{421}{473}{108}{icon_hold.pdf}
+  \At{79}{570}{139}{15}{19}{\bfseries Turn}
+  \At{252}{570}{139}{15}{19}{\bfseries Press}
+  \At{422}{570}{130}{15}{19}{\bfseries Hold}
+  \At{53}{600}{139}{10.5}{15}{Browse menus or change a value.}
+  \At{226}{600}{139}{10.5}{15}{Select, confirm or tare.}
+  \At{396}{600}{147}{10.5}{15}{Hold about 1 second to exit or cancel.}
+  \Note{44}{682}{507}{Before you start}{Use a firm, level, dry surface. Leave the plate free to move, without touching the housing or another object. Connect USB power and keep liquids away from the electronics.}
+  \At{44}{749}{507}{10.5}{14}{\bfseries WiFi is optional. Saved recipes work offline.}
+\EndPage
+
+\ManualPage{03}{Calibrate the empty scale}{FIRST USE\quad /\quad CALIBRATION A}
+  \Txt{44}{146}{501}{Calibrate before your first drink, and again if the readings are wrong. Have an independently checked reference mass ready: at least 50 g, in a 5 g increment. This guide uses 100 g.}
+  \Sim{46}{228}{228}{system}
+  \Arrow{286}{285}{314}{285}
+  \Sim{329}{228}{220}{calibration}
+  \At{44}{380}{507}{11}{15}{\bfseries Turn to SYSTEM, press, then turn to CALIBRATION and press.}
+  \Img{39}{463}{234}{device_empty.pdf}
+  \Arrow{168}{481}{168}{447}
+  \Sim{310}{449}{228}{clear}
+  \Step{44}{641}{219}{1}{Clear the plate}{Remove the glass, ingredients and reference weight. Keep the weighing plate installed. Press the knob once.}
+  \Step{317}{641}{224}{2}{Leave it still}{During TARING and MEASURING, do not touch the scale or the table. Continue only when the reference-weight prompt appears.}
+  \At{44}{747}{507}{10}{14}{\color{Red}\bfseries Red during calibration: hands off}
+\EndPage
+
+\ManualPage{04}{Measure a known weight}{FIRST USE\quad /\quad CALIBRATION B}
+  \Sim{46}{162}{228}{ref}
+  \Step{317}{177}{225}{3}{Set the reference mass}{Turn the knob in 5 g steps until the displayed value matches your known mass. Use the mass measured for your own reference object, then press once.}
+  \Img{39}{362}{235}{device_weight.pdf}
+  \Step{317}{377}{223}{4}{Place and confirm}{Center the 100 g reference on the plate, then press once. Leave it untouched through all measurement passes.}
+  \Sim{46}{566}{228}{save}
+  \Step{317}{564}{225}{5}{Save and check}{Wait for SAVE CALIBRATION and the menu to return. Remove the reference. Open SCALE with an empty plate, then replace the reference and check for about 100 g.}
+  \Note{44}{719}{507}{If the value is wrong}{Repeat the full calibration with a stable surface and a verified reference. Tare only sets zero; calibration corrects the scale's response to a known mass.}
+\EndPage
+
+\ManualPage{05}{Choose a recipe}{MAKE A DRINK\quad /\quad SELECT}
+  \Txt{44}{146}{499}{Turn the knob to browse the recipes saved on the device. The screens below use the bundled Black Russian as an example; your list and order can differ.}
+  \Sim{46}{223}{227}{recipe}
+  \Sim{320}{223}{227}{ingredients}
+  \Step{44}{401}{223}{1}{Open the recipe}{Press the knob to show its ingredients. Gather everything before continuing. Long descriptions may not fit on the display.}
+  \Step{317}{401}{223}{2}{Review ingredients}{Check the saved recipe instructions as well as the ingredient names. Press once to move to DRINK QUANTITY.}
+  \Img{94}{529}{110}{icon_turn.pdf}
+  \At{231}{570}{55}{25}{30}{\bfseries 1x}
+  \Arrow{279}{581}{315}{581}
+  \Sim{342}{533}{196}{quantity2}
+  \Step{44}{691}{493}{3}{Choose the quantity}{Turn to choose 1x, 2x or more, then press. The multiplier scales the weighed ingredient amounts. Check this value each time you start a recipe.}
+\EndPage
+
+\ManualPage{06}{Place the glass}{MAKE A DRINK\quad /\quad ZERO THE CONTAINER}
+  \Sim{46}{161}{234}{glass}
+  \Step{317}{177}{223}{4}{Center the container}{Place the empty glass or recipe container on the plate. A load increase above 50 g can start taring automatically. For a lighter container, press once to start.}
+  \Img{116}{342}{360}{device_glass.pdf}
+  \Arrow{282}{304}{282}{339}
+  \At{119}{608}{430}{12}{16}{\bfseries Set down gently and wait for taring to finish.}
+  \Note{44}{663}{507}{Black Russian example\quad /\quad first action}{The first saved step is to add ice. Add the ice, then press once to confirm that action before pouring the vodka. Avoid repeated presses: a press during a weighing step skips it.}
+  \Small{44}{738}{501}{Current firmware can leave the glass prompt visible during this confirmation step. Follow the saved recipe instructions; the next weighing screen is ADD / Vodka.}
+\EndPage
+
+\ManualPage{07}{Pour the next ingredient}{MAKE A DRINK\quad /\quad WEIGHED INGREDIENTS}
+  \Txt{44}{146}{500}{Pour only the ingredient named after ADD. The device zeros the scale for each new recipe step, so each target is the amount added in that step.}
+  \Img{30}{230}{279}{device_pour.pdf}
+  \Sim{321}{229}{226}{vodka}
+  \Txt{321}{381}{225}{The OLED names the ingredient. Pour progress is shown by the LED ring.}
+  \Small{321}{448}{225}{It does not display a numeric recipe weight or countdown in this build.}
+  \Img{67}{553}{100}{ring_quarter.pdf}
+  \Img{246}{553}{100}{ring_nearly.pdf}
+  \Img{424}{553}{100}{ring_full.pdf}
+  \At{66}{657}{160}{12.5}{16}{\bfseries Pour steadily}
+  \At{247}{657}{160}{12.5}{16}{\bfseries Slow down}
+  \At{422}{657}{150}{12.5}{16}{\bfseries Stop pouring}
+  \At{47}{682}{147}{10.5}{15}{The colored part of the ring grows.}
+  \At{226}{682}{147}{10.5}{15}{Approach the target with small additions.}
+  \At{404}{682}{147}{10.5}{15}{The next ingredient appears automatically.}
+  \Note{44}{734}{506}{Let each new step settle}{Keep the glass on the plate and stop pouring during the short tare between steps. A short press deliberately skips a weighing step; holding the knob cancels the recipe.}
+\EndPage
+
+\ManualPage{08}{Wait and enjoy}{MAKE A DRINK\quad /\quad OTHER ACTIONS}
+  \Mark{A}{58}{157}\At{85}{148}{450}{16}{20}{\bfseries Manual confirmation}
+  \Img{102}{190}{110}{icon_press.pdf}
+  \Txt{281}{194}{262}{For an action such as adding ice or garnish, complete the saved instruction, then press once to continue. Some builds leave the preceding label visible during CONFIRM steps.}
+  \Small{281}{290}{262}{Turning the knob can also advance a confirmation step, so use the knob deliberately while a recipe is running.}
+  \Rule{44}{366}{551}{366}{Line}
+  \Mark{B}{58}{405}\At{85}{396}{450}{16}{20}{\bfseries Timed action}
+  \Sim{47}{446}{220}{stir}
+  \Txt{281}{438}{261}{Follow the instruction while the timer runs. In Black Russian, stir gently to combine for 10 seconds. The light ring shows elapsed progress; the next step starts automatically.}
+  \Small{281}{536}{260}{There is no numeric timer on this screen. A WAIT step needs a positive duration in the recipe file.}
+  \Rule{44}{607}{551}{607}{Line}
+  \Sim{47}{632}{220}{enjoy}
+  \Img{295}{655}{88}{ring_done.pdf}
+  \At{395}{660}{148}{16}{20}{\bfseries Finished}
+  \At{395}{689}{148}{10.5}{15}{ENJOY and a green ring mark the end. The menu returns after about 2 seconds. Lift the glass and serve.}
+\EndPage
+
+\ManualPage{09}{Use it as a kitchen scale}{EVERYDAY WEIGHING}
+  \Txt{44}{146}{503}{Choose SCALE from the main menu for ordinary weighing in grams. Opening SCALE tares the current load, and a short press tares it again.}
+  \Sim{46}{218}{228}{scale_preview}
+  \Step{317}{232}{224}{1}{Enter SCALE}{Start with an empty plate and press to enter. The reading is relative to the load present when you entered.}
+  \Img{36}{394}{238}{device_tare.pdf}
+  \Sim{322}{397}{221}{zero}
+  \At{351}{568}{80}{8.5}{11}{\color{Muted}\bfseries Example}
+  \Img{416}{540}{120}{screen_120g.pdf}
+  \Step{44}{632}{220}{2}{Tare the glass}{Set the empty glass on the plate. Press once to make its weight zero. Leave the glass in place.}
+  \Step{317}{632}{224}{3}{Add and read}{Add the ingredient and read the number in grams. Press again to zero for another ingredient, or hold the knob to leave SCALE.}
+  \Note{44}{728}{507}{Capacity depends on your build}{Keep the combined mass of the glass, ice and ingredients below the installed load cell's rating. The displayed whole grams do not establish an accuracy specification.}
+\EndPage
+
+\ManualPage{10}{Add your own recipes}{RECIPES\quad /\quad USB FILE TRANSFER}
+  \Txt{44}{146}{501}{Recipes are JSON text files ending in .recipe. Use a unique filename and recipe name; the bundled example files are written again at startup.}
+  \Img{44}{219}{507}{usb_files.pdf}
+  \At{51}{376}{501}{7.5}{10}{\color{Muted}\bfseries SCHEMATIC FILE VIEW}
+  \At{44}{408}{501}{10.8}{15.4}{Connect with a USB data cable. In Thonny, select the MicroPython interpreter for your Raspberry Pi Pico, stop the running program, and open the device file browser. Back up /data before changing files.}
+  \Step{44}{510}{222}{1}{Create}{Save valid JSON as Citrus\_Soda.recipe on your computer. An example file is supplied with the LaTeX source.}
+  \Step{317}{510}{222}{2}{Upload}{Copy the file to /data on the device, or to the mounted SD recipe storage.}
+  \Step{44}{620}{222}{3}{Restart}{Restart the device after copying. The new recipe appears in the menu.}
+  \Step{317}{620}{222}{4}{Keep a backup}{Save a copy of custom recipes and SETTINGS.json before updates or restoration.}
+  \At{44}{724}{501}{10.5}{15}{\bfseries The USB bootloader drive is for .uf2 firmware, not for recipe uploads. Use the MicroPython file browser for normal recipe changes.}
+\EndPage
+
+\ManualPage{11}{Update over WiFi}{OPTIONAL\quad /\quad NETWORK CAPABLE BUILDS}
+  \Txt{44}{146}{502}{A network-capable build, such as a Pico W, can expose SYSTEM > RECIPE UPDATE. This requires WiFi credentials and a compatible configured recipe API. Service availability was not verified for this manual.}
+  \Sim{46}{248}{227}{update}
+  \Sim{321}{248}{227}{wifi}
+  \Step{44}{430}{222}{1}{Edit settings}{Use the same USB file workflow to edit /data/SETTINGS.json. Keep the existing calibration fields. Set your wifi\_ssid and wifi\_psk.}
+  \Step{317}{430}{222}{2}{Configure the API}{Use the exact existing key api\_enpoint for the compatible service URL. The spelling is intentional in this firmware.}
+  \Rule{44}{555}{551}{555}{Line}
+  \At{44}{571}{507}{8}{11}{\color{Muted}\bfseries SETTINGS KEYS\quad /\quad MERGE INTO THE EXISTING FILE}
+  \At{55}{597}{490}{11}{21}{\ttfamily
+    "wifi\_ssid": "YOUR\_WIFI\_NAME",\\
+    "wifi\_psk": "YOUR\_WIFI\_PASSWORD",\\
+    "api\_enpoint": "HOST/PATH"}
+  \At{44}{685}{502}{10.8}{15.4}{Open RECIPE UPDATE and wait. If the device reports success, power-cycle it and check the recipe list. Verify downloaded files if the expected recipes do not appear.}
+  \At{44}{739}{502}{9.5}{13.5}{\color{Muted}The local RECIPE EDITOR is experimental and hidden in the default non-debug build. USB transfer is the documented route for custom files.}
+\EndPage
+
+\ManualPage{12}{Keep it working}{CARE\quad /\quad TROUBLESHOOTING}
+  \Txt{44}{146}{501}{Disconnect power before cleaning. Wipe the exterior carefully and let it dry. Keep water out of the display, encoder, USB opening and electronics.}
+  % Symptom and action form a compact comparison; each row uses the same grid.
+  \Rule{44}{223}{551}{223}{Line}
+  \At{44}{231}{30}{10}{13}{\color{Muted}\bfseries 01}
+  \At{79}{230}{165}{11.2}{15.5}{\bfseries Wrong weight or wrong sign}
+  \At{282}{230}{261}{10.7}{15.1}{Clear the plate, repeat calibration with a verified mass, and check the reference in SCALE.}
+  \Rule{44}{302}{551}{302}{Line}
+  \At{44}{310}{30}{10}{13}{\color{Muted}\bfseries 02}
+  \At{79}{309}{165}{11.2}{15.5}{\bfseries Reading changes when untouched}
+  \At{282}{309}{261}{10.7}{15.1}{Use a firm surface. Remove anything touching the plate and keep hands, cables and the glass clear of the housing.}
+  \Rule{44}{381}{551}{381}{Line}
+  \At{44}{389}{30}{10}{13}{\color{Muted}\bfseries 03}
+  \At{79}{388}{165}{11.2}{15.5}{\bfseries Recipe screen seems stuck}
+  \At{282}{388}{261}{10.7}{15.1}{Check the saved recipe for a confirmation action. Complete it and press once. A CONFIRM step can retain the previous screen.}
+  \Rule{44}{460}{551}{460}{Line}
+  \At{44}{468}{30}{10}{13}{\color{Muted}\bfseries 04}
+  \At{79}{467}{165}{11.2}{15.5}{\bfseries Poured too much or skipped a step}
+  \At{282}{467}{261}{10.7}{15.1}{There is no back-step or undo in the current runner. Hold to cancel and restart, or finish with your own measured correction.}
+  \Rule{44}{539}{551}{539}{Line}
+  \At{44}{547}{30}{10}{13}{\color{Muted}\bfseries 05}
+  \At{79}{546}{165}{11.2}{15.5}{\bfseries Custom recipe is missing}
+  \At{282}{546}{261}{10.7}{15.1}{Check valid JSON, a nonempty steps array, a unique .recipe filename and /data location. Restart to reload the list.}
+  \Rule{44}{618}{551}{618}{Line}
+  \At{44}{626}{30}{10}{13}{\color{Muted}\bfseries 06}
+  \At{79}{625}{165}{11.2}{15.5}{\bfseries WiFi update fails}
+  \At{282}{625}{261}{10.7}{15.1}{Check WiFi settings and the configured API. Saved offline recipes still work; custom files can be copied over USB.}
+  \Note{44}{732}{506}{RESTORE FIRMWARE is destructive}{Back up custom recipes and settings before using it. Pressing OK at its SURE ? prompt restores the firmware data and restarts the device. Hold the knob to leave without confirming.}
+\EndPage
+
+\ManualPage{13}{Firmware notes and sources}{REFERENCE\quad /\quad SCOPE AND EXAMPLE}
+  \At{44}{145}{502}{10.8}{15.3}{This manual documents source behavior at commit 71d46f7 on 02 December 2026. It was checked against the code, without operating physical hardware. Release firmware and custom builds may behave differently.}
+  \At{44}{220}{507}{16}{20}{\bfseries A small custom recipe}
+  \At{44}{247}{501}{10.4}{14.7}{Example file: Citrus\_Soda.recipe. Weighed amounts are grams; WAIT amounts are seconds. Positive WAIT times are required. Manual CONFIRM actions use action 1 and advance on user input.}
+  \node[anchor=north west,inner sep=0pt,text width=487bp]
+  at ([xshift=54bp,yshift=-318bp]current page.north west)
+  {\begin{minipage}{487bp}
+    \VerbatimInput[fontsize=\fontsize{9.3bp}{15bp}\selectfont]{Citrus_Soda.recipe}
+  \end{minipage}};
+  \Rule{44}{538}{551}{538}{Line}
+  \At{44}{554}{507}{16}{20}{\bfseries Source and screen rendering}
+  \At{44}{582}{502}{10.2}{14.5}{OLED views execute the repository's ui.py against a simulated 128 x 64 display, using the MicroPython 8 x 8 font. Screen wrapping and clipped descriptions are preserved. Hardware drawings and light rings are simplified illustrations. The cover is original generated artwork.}
+  \At{44}{661}{507}{9.5}{20}{%
+    \href{https://github.com/RBEGamer/MixMeasureBuddy}{Repository and build instructions >}\\
+    \href{https://github.com/RBEGamer/MixMeasureBuddy/tree/71d46f7db7b221443131777ec5bd6872c3121316/src/firmware/src}{Recipe behavior and bundled examples >}\\
+    \href{https://github.com/RBEGamer/MixMeasureBuddy/tree/71d46f7db7b221443131777ec5bd6872c3121316/src/firmware/src/static_modules}{Calibration, scale, UI and settings source >}\\
+    \href{https://github.com/micropython/micropython/blob/master/extmod/font_petme128_8x8.h}{MicroPython display font >}}
+  \At{44}{746}{502}{8.6}{11.8}{\color{Muted}Firmware details to remember: the encoder hold defaults to 1 s; CONFIRM labels may remain unchanged; bundled recipe files are recreated on boot; the web editor requires a debug build. Some bundled WAIT steps use negative durations and do not provide a useful timed action.}
+\EndPage
+
+\ManualPage{14}{Your next drink in six steps}{QUICK REFERENCE}
+  \Mark{1}{57}{165}\At{78}{157}{220}{11.8}{16}{\bfseries Power and prepare}
+  \Img{45}{202}{202}{device_power.pdf}
+  \At{44}{319}{224}{10.2}{14.3}{Clear the plate. Use a firm, dry surface.}
+  \Mark{2}{330}{165}\At{351}{157}{207}{11.8}{16}{\bfseries Check calibration}
+  \Img{334}{184}{183}{device_weight_plain.pdf}
+  \At{317}{319}{224}{10.2}{14.3}{Calibrate with a known mass when needed.}
+  \Mark{3}{57}{364}\At{78}{356}{220}{11.8}{16}{\bfseries Choose and set quantity}
+  \Img{64}{395}{180}{screen_quantity1.pdf}
+  \At{44}{518}{224}{10.2}{14.3}{Open a recipe, review it and choose 1x or more.}
+  \Mark{4}{330}{364}\At{351}{356}{207}{11.8}{16}{\bfseries Place the glass}
+  \Img{334}{385}{183}{device_glass.pdf}
+  \At{317}{518}{224}{10.2}{14.3}{Let it tare. Complete any confirmation step.}
+  \Mark{5}{57}{563}\At{78}{555}{220}{11.8}{16}{\bfseries Pour and follow}
+  \Img{74}{570}{145}{device_pour.pdf}
+  \At{44}{718}{224}{10.2}{14.3}{Watch the ring. Stop when the step changes.}
+  \Mark{6}{330}{563}\At{351}{555}{207}{11.8}{16}{\bfseries Finish and serve}
+  \Img{337}{595}{180}{screen_enjoy.pdf}
+  \At{317}{718}{224}{10.2}{14.3}{Follow timed actions, then wait for ENJOY.}
+  \Rule{44}{761}{551}{761}{Ink}
+  \At{87}{769}{460}{9.2}{12}{\bfseries TURN\quad Browse\quad /\quad PRESS\quad Select or confirm\quad /\quad HOLD 1 s\quad Exit}
+\EndPage
+\end{document}

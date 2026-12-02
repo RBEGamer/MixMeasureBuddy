@@ -1,0 +1,13 @@
+{
+  "name": "Citrus Soda",
+  "description": "Lemon and soda",
+  "version": "1.0.0",
+  "steps": [
+    {"action": 0, "ingredient": "Lemon Juice",
+     "amount": 20, "text": ""},
+    {"action": 0, "ingredient": "Soda Water",
+     "amount": 120, "text": ""},
+    {"action": 2, "ingredient": "",
+     "amount": 5, "text": "Stir gently"}
+  ]
+}

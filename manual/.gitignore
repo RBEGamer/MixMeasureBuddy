@@ -1,0 +1,10 @@
+# Local LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+build-console.txt
+main.pdf
