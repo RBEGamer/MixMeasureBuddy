@@ -15,8 +15,8 @@
             "action": 0
         },
         {
-            "text": "Add a splash of blue curaçao",
-            "ingredient": "Blue Curaçao",
+            "text": "Add a splash of blue curacao",
+            "ingredient": "Blue Curacao",
             "amount": 5,
             "action": 0
         },
@@ -27,6 +27,6 @@
             "action": 2
         }
     ],
-    "description": "A colorful layered shot combining melon liqueur, creamy Irish cream, and blue curaçao.",
+    "description": "A colorful layered shot combining melon liqueur, creamy Irish cream, and blue curacao.",
     "version": "1.0.0"
 }

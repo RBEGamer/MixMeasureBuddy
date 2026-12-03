@@ -22,7 +22,7 @@
         },
         {
             "text": "",
-            "ingredient": "Cacha\u00e7a",
+            "ingredient": "Cachaca",
             "amount": 60,
             "action": 0
         },
@@ -39,6 +39,6 @@
             "action": 1
         }
     ],
-    "description": "Brazil's national cocktail muddling lime, sugar, and cacha\u00e7a.",
+    "description": "Brazil's national cocktail muddling lime, sugar, and cachaca.",
     "version": "1.0.0"
 }

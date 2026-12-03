@@ -13,7 +13,7 @@
         "action": 0
     }, {
         "text": "",
-        "ingredient": "Orange Curaçao",
+        "ingredient": "Orange Curacao",
         "amount": 15,
         "action": 0
     }, {
@@ -47,6 +47,6 @@
         "amount": 1,
         "action": 1
     }],
-    "description": "A tropical tiki classic combining light and dark rum, orange curaçao, lime juice, and orgeat syrup, served over crushed ice and garnished with mint.",
+    "description": "A tropical tiki classic combining light and dark rum, orange curacao, lime juice, and orgeat syrup, served over crushed ice and garnished with mint.",
     "version": "1.0.0"
 }

@@ -1,6 +1,6 @@
 {
     "filename": "Pina_Colada.recipe",
-    "name": "Piña Colada",
+    "name": "Pina Colada",
     "steps": [{
         "text": "",
         "ingredient": "White Rum",
@@ -37,6 +37,6 @@
         "amount": 1,
         "action": 1
     }],
-    "description": "A creamy tropical cocktail made with rum, coconut cream, and pineapple juice — blended with ice for a smooth and refreshing drink.",
+    "description": "A creamy tropical cocktail made with rum, coconut cream, and pineapple juice - blended with ice for a smooth and refreshing drink.",
     "version": "1.0.0"
 }

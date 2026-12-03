@@ -30,6 +30,19 @@ STATIC_MODULES_ROOT = SCRIPT_DIR / "src"
 STATIC_MODULES_DIR = STATIC_MODULES_ROOT / "static_modules"
 DEFAULT_RECIPES_DIR = SCRIPT_DIR / ".." / "recipes"
 DEFAULT_OUTPUT_PATH = STATIC_MODULES_DIR  / "example_recipes.py"
+# Keep firmware updates from installing a different set of demo files.
+DEFAULT_RECIPE_FILES = (
+    "Black_Russian.recipe",
+    "Bay_Breeze.recipe",
+    "Painkiller.recipe",
+    "Smoked_Fig_Boulevardier.recipe",
+    "Charred_Pineapple_Smash.recipe",
+    "Strawberry_Rhubarb_Sour.recipe",
+    "Bramble.recipe",
+    "Moscow_Mule.recipe",
+    "Singapore_Sling.recipe",
+    "Margarita.recipe",
+)
 
 if str(STATIC_MODULES_ROOT) not in sys.path:
     sys.path.insert(0, str(STATIC_MODULES_ROOT))
@@ -201,13 +214,14 @@ def render_module(recipe_functions: list[tuple[str, list[str]]]) -> str:
 
 def main() -> None:
     args = parse_args()
-    recipe_files = find_recipe_files(args.input_dir)
-    secure_random = secrets.SystemRandom()  
-    num_to_select = min(10, len(recipe_files))
-    list_of_random_items = secure_random.sample(recipe_files, num_to_select)
+    if args.input_dir.resolve() == DEFAULT_RECIPES_DIR.resolve():
+        selected_recipes = [args.input_dir / filename for filename in DEFAULT_RECIPE_FILES]
+    else:
+        recipe_files = find_recipe_files(args.input_dir)
+        selected_recipes = secrets.SystemRandom().sample(recipe_files, min(10, len(recipe_files)))
     recipe_functions: list[tuple[str, list[str]]] = []
 
-    for recipe_path in list_of_random_items:
+    for recipe_path in selected_recipes:
         recipe_data = load_recipe(recipe_path)
         categories = recipe_data.get("categories") or ["everything"]
         recipe_obj = recipe_module.recipe(
