@@ -82,10 +82,15 @@ class menu_entry_recipe(menu_entry.menu_entry):
 
 
     def tare_scale(self):
-            ScaleInterface().tare()
-            time.sleep(1)
-            ScaleInterface().tare()
-            self.last_time_value = 0.0
+        ScaleInterface().tare()
+        time.sleep(1)
+        ScaleInterface().tare()
+        self.last_time_value = 0.0
+
+    def _tare_glass(self):
+        ui().show_recipe_information("PLEASE WAIT", "Taring scale. Keep glass still.")
+        self.tare_scale()
+        self.recipe_state = self.RECIPE_RUNNING_INIT
 
 
     def update(self, _system_command: system_command.system_command):
@@ -131,8 +136,7 @@ class menu_entry_recipe(menu_entry.menu_entry):
         elif self.recipe_state == self.RECIPE_STATE_INITIAL_TARE:
             # USER PLACES GLASS AND CLICKED A BUTTON 
             if _system_command.type == system_command.system_command.COMMAND_TYPE_NAVIGATION:
-                self.tare_scale()
-                self.recipe_state = self.RECIPE_RUNNING_INIT
+                self._tare_glass()
             # SYSTEM WAITS FOR INCREASING LOAD ON THE SCALE AND CONTINOUES AUTOMATICALLY
             elif _system_command.type == system_command.system_command.COMMAND_TYPE_SCALE_VALUE:
                 current: float = _system_command.value
@@ -142,8 +146,7 @@ class menu_entry_recipe(menu_entry.menu_entry):
                     
                     
                 if current > target:
-                    self.tare_scale()
-                    self.recipe_state = self.RECIPE_RUNNING_INIT
+                    self._tare_glass()
             
                 
         # LOAD FIRST STEP
@@ -180,7 +183,8 @@ class menu_entry_recipe(menu_entry.menu_entry):
                     self.current_recipe_step.target_value = self.current_recipe_step * (self.drink_multiplier*1.0)
                 except Exception as e:
                     self.current_recipe_step.target_value = 0.0
-            elif self.current_recipe_step.action == recipe.USER_INTERACTION_MODE.WAIT or self.current_recipe_step.action == recipe.USER_INTERACTION_MODE.CONFIRM:
+                ui().show_recipe_step(self.current_recipe_step.current_step_text, self.current_recipe_step.ingredient_name)
+            elif self.current_recipe_step.action == recipe.USER_INTERACTION_MODE.WAIT:
                 ui().show_recipe_step(self.current_recipe_step.current_step_text, self.current_recipe_step.ingredient_name)
             else:
                 ui().show_recipe_step("DO SOMETHING", self.current_recipe_step.ingredient_name)
