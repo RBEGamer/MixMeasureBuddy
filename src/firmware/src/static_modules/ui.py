@@ -4,6 +4,13 @@ import mmb_display
 import uQR
 import helper
 
+OLED_TEXT_REPLACEMENTS = (
+    ("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss"),
+    ("Ä", "Ae"), ("Ö", "Oe"), ("Ü", "Ue"), ("ẞ", "SS"),
+    ("a\u0308", "ae"), ("o\u0308", "oe"), ("u\u0308", "ue"),
+    ("A\u0308", "Ae"), ("O\u0308", "Oe"), ("U\u0308", "Ue"),
+)
+
 @singleton
 class ui:
     
@@ -32,15 +39,17 @@ class ui:
         self.display.show()
         
         
-    def display_text(self, _str:str, _wrap:bool = False, _pos_x_percentage:int = 0, _pos_y_percentage:int = 0):
-        _str = _str.replace("ß", "ss").replace("ö", "oe").replace("ä", "ae").replace("ü", "ue")
+    def display_text(self, _str:str, _wrap:bool = False, _pos_x_percentage:int = 0, _pos_y_percentage:int = 0, _show:bool = True):
+        for original, replacement in OLED_TEXT_REPLACEMENTS:
+            _str = _str.replace(original, replacement)
 
         x: int = int((config.SCR_WIDTH / 100.0) * _pos_x_percentage)
         y: int = int((config.SCR_HEIGHT / 100.0) * _pos_y_percentage)
 
         if not _wrap:
             self.display.text(_str, x, y)
-            self.display.show()
+            if _show:
+                self.display.show()
             return
             
 
@@ -79,9 +88,8 @@ class ui:
                 words_written = 0
                 line_y = line_y + int(config.CFG_DISPLAY_LINE_SPACING)
             
-        self.display.show()
-           
-
+        if _show:
+            self.display.show()
 
     def __init__(self):
         # CREATE A DISPLAY INSTANCE
@@ -131,20 +139,12 @@ class ui:
         
         
     def show_recipe_information(self, _name:str, _description: str = ""):
-        full_refresh = False
-        if self.last_display_source != 1:
-            full_refresh = True
         self.last_display_source = 1
-        
-        full_refresh = True
-        if full_refresh:
-            self.display.erase()
+        self.display.fill(0)
+        self.display_text(str(_name), True, 0, 7, _show=False)
+        self.display_text(str(_description), True, 0, 35, _show=False)
+        self.display.show()
 
-            self.display_text("{}".format(_name), True, 0, 7)
-            self.display_text("{}".format(_description), True, 0, 35)
-          
-    
-    
     def set_full_refresh(self):
         self.last_display_source = -1
         

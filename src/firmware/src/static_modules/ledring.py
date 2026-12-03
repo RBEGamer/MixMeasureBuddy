@@ -88,13 +88,11 @@ class ledring:
         on_color = self.hsv_to_rgb([_on_color, config.CFG_NEOPIXEL_MAX_BRIGHTNESS, config.CFG_NEOPIXEL_MAX_BRIGHTNESS])
         off_color = self.hsv_to_rgb([_off_color, config.CFG_NEOPIXEL_MAX_BRIGHTNESS, config.CFG_NEOPIXEL_MAX_BRIGHTNESS])
 
+        segment_start = _current_segment * leds_per_segment
+        segment_end = (_current_segment + 1) * leds_per_segment
         for i in range(config.CFG_NEOPIXEL_LED_COUNT):
-            
-            if i > _current_segment*leds_per_segment and i < (_current_segment+1)*leds_per_segment:
-                self.neopixelring[i] = (on_color[0], on_color[1], on_color[2])
-            else:
-                self.neopixelring[i] = (off_color[0], off_color[1], off_color[2])
-            
+            self.neopixelring[i] = on_color if segment_start < i < segment_end else off_color
+
         self.neopixelring.write()
 
 

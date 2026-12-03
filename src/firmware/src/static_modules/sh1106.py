@@ -98,6 +98,7 @@ class SH1106(framebuf.FrameBuffer):
         self.pages = self.height // 8
         self.bufsize = self.pages * self.width
         self.renderbuf = bytearray(self.bufsize)
+        self._shown_buffer = bytearray(self.bufsize)
         self.pages_to_update = 0
 
         if self.rotate90:
@@ -119,7 +120,7 @@ class SH1106(framebuf.FrameBuffer):
     def init_display(self):
         self.reset()
         self.fill(0)
-        self.show()
+        self.show(True)
         self.poweron()
         # rotate90 requires a call to flip() for setting up.
         self.flip(self.flip_en)
@@ -170,13 +171,30 @@ class SH1106(framebuf.FrameBuffer):
         else:
             pages_to_update = self.pages_to_update
         #print("Updating pages: {:08b}".format(pages_to_update))
+        shown = self._shown_buffer
         for page in range(self.pages):
-            if (pages_to_update & (1 << page)):
-                self.write_cmd(_SET_PAGE_ADDRESS | page)
-                self.write_cmd(_LOW_COLUMN_ADDRESS | 2)
-                self.write_cmd(_HIGH_COLUMN_ADDRESS | 0)
-                self.write_data(db[(w*page):(w*page+w)])
+            if not (pages_to_update & (1 << page)):
+                continue
+            page_start = w * page
+            start = page_start
+            end = start + w
+            if not full_update:
+                if db[start:end] == shown[start:end]:
+                    continue
+                while db[start] == shown[start]:
+                    start += 1
+                while db[end - 1] == shown[end - 1]:
+                    end -= 1
+            data = db[start:end]
+            self._write_page(page, start - page_start + 2, data)
+            shown[start:end] = data
         self.pages_to_update = 0
+
+    def _write_page(self, page, column, data):
+        self.write_cmd(_SET_PAGE_ADDRESS | page)
+        self.write_cmd(_LOW_COLUMN_ADDRESS | (column & 0x0F))
+        self.write_cmd(_HIGH_COLUMN_ADDRESS | (column >> 4))
+        self.write_data(data)
 
     def pixel(self, x, y, color=None):
         if color is None:
@@ -252,6 +270,7 @@ class SH1106_I2C(SH1106):
         self.addr = addr
         self.res = res
         self.temp = bytearray(2)
+        self._page_prefix = bytearray(b'\x80\x00\x80\x00\x80\x00\x40')
         self.delay = delay
         if res is not None:
             res.init(res.OUT, value=1)
@@ -261,6 +280,15 @@ class SH1106_I2C(SH1106):
         self.temp[0] = 0x80  # Co=1, D/C#=0
         self.temp[1] = cmd
         self.i2c.writeto(self.addr, self.temp)
+
+    def _write_page(self, page, column, data):
+        # Each address command is followed by another control byte. The last
+        # control byte switches to display RAM for the entire pixel span.
+        prefix = self._page_prefix
+        prefix[1] = _SET_PAGE_ADDRESS | page
+        prefix[3] = _LOW_COLUMN_ADDRESS | (column & 0x0F)
+        prefix[5] = _HIGH_COLUMN_ADDRESS | (column >> 4)
+        self.i2c.writevto(self.addr, (prefix, data))
 
     def write_data(self, buf):
         self.i2c.writeto(self.addr, b'\x40'+buf)

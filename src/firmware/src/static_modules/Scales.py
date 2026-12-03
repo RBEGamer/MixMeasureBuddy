@@ -97,6 +97,9 @@ class ScaleInterface:
         except Exception as e:
             return 0.0
 
+    def is_ready(self):
+        return self.scale.is_ready()
+
     def get_current_weight(self):
         return self.get_untared_weight() - self.current_tare_value
 

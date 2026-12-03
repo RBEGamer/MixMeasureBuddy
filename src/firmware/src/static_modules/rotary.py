@@ -130,11 +130,14 @@ class Rotary(object):
             raise ValueError('{} is not an installed listener'.format(l))
         self._listener.remove(l)
         
+    def _notify_listeners(self):
+        _trigger(self)
+
     def _process_rotary_pins(self, pin):
-        old_value = self._value
-        clk_dt_pins = (self._hal_get_clk_value() <<
-                       1) | self._hal_get_dt_value()
-                       
+        clk_dt_pins = (self._hal_get_clk_value() << 1) | self._hal_get_dt_value()
+        self._process_pin_state(clk_dt_pins)
+
+    def _process_pin_state(self, clk_dt_pins):
         if self._invert:
             clk_dt_pins = ~clk_dt_pins & 0x03
             
@@ -153,8 +156,11 @@ class Rotary(object):
         elif direction == _DIR_CCW:
             incr = -self._incr
 
-        incr *= self._reverse
+        self._apply_increment(incr)
 
+    def _apply_increment(self, incr):
+        old_value = self._value
+        incr *= self._reverse
         if self._range_mode == self.RANGE_WRAP:
             self._value = _wrap(
                 self._value,
@@ -171,7 +177,7 @@ class Rotary(object):
             self._value = self._value + incr
 
         try:
-            if old_value != self._value and len(self._listener) != 0:
-                _trigger(self)
+            if old_value != self._value and self._listener:
+                self._notify_listeners()
         except:
             pass

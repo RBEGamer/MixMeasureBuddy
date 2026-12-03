@@ -58,7 +58,7 @@ class menu_manager:
         # OPTIONAL DISPLAY LED STATE
         ledring.ledring().set_neopixel_spinner(self.current_active_entry_index, len(self.menu_entires), ledring.ledring().COLOR_PRESET_HSV_H__PINK, ledring.ledring().COLOR_PRESET_HSV_H__BLUE)
         
-    def process_user_commands(self, _system_command: system_command.system_command):
+    def process_user_commands(self, _system_command: system_command.system_command, steps: int = 1):
         if self.get_menu_entry() is None:
             return
         
@@ -66,14 +66,14 @@ class menu_manager:
         if self.current_menu_state == self.MENU_STATE_INACTIVE:
             if _system_command.type == system_command.system_command.COMMAND_TYPE_NAVIGATION:
 
-                # SCROL THOUGH MENUS
-                if _system_command.action == system_command.system_command.NAVIGATION_LEFT:
-                    self.current_active_entry_index = (self.current_active_entry_index + 1) % len(self.menu_entires)
-                    print(self.current_active_entry_index)
-                    self.display_preview()
-                elif _system_command.action == system_command.system_command.NAVIGATION_RIGHT:
-                    self.current_active_entry_index = (self.current_active_entry_index - 1) % len(self.menu_entires)
-                    self.display_preview()
+                if _system_command.action in (system_command.system_command.NAVIGATION_LEFT,
+                                              system_command.system_command.NAVIGATION_RIGHT):
+                    if _system_command.action == system_command.system_command.NAVIGATION_RIGHT:
+                        steps = -steps
+                    new_index = (self.current_active_entry_index + steps) % len(self.menu_entires)
+                    if new_index != self.current_active_entry_index:
+                        self.current_active_entry_index = new_index
+                        self.display_preview()
                 # ENTER MENU
                 elif _system_command.action == system_command.system_command.NAVIGATION_ENTER:
                     self.get_menu_entry().activate()
@@ -85,7 +85,10 @@ class menu_manager:
                 self.exit_current_menu()
             # ALL OTHER INPUT WILL BE PASSED TO THE MENU ENTRY ITSELF
             else:
-                self.get_menu_entry().update(_system_command)
+                for _ in range(steps):
+                    self.get_menu_entry().update(_system_command)
+                    if self.current_menu_state != self.MENU_STATE_ACTIVE:
+                        break
         else:
             self.exit_current_menu()    
 

@@ -47,7 +47,6 @@ BUTTON_RELEASED = 2
 
 last_left_button_state: int = 0
 button_state_dict: list = [-1, -1, -1]
-encoder_middle_point: int = 1
 current_button_cmd: system_command.system_command = system_command.system_command()
 current_button_cmd.type = system_command.system_command.COMMAND_TYPE_NAVIGATION
 # GENERATED SYSTEM EVENTS DEPENING ON THE PRESSED BUTTON TO NAVIGATE THOUGHT MENUS
@@ -92,7 +91,8 @@ if __name__ == "__main__":
     # INIT UI
     ui().clear()
     # INIT SCALE
-    ScaleInterface().tare()
+    scale = ScaleInterface()
+    scale.tare()
 
     # INIT USER INPUT BUTTONS
     left_button_pin: machine.Pin = machine.Pin(config.CFG_BUTTON_LEFT_PIN, machine.Pin.IN, machine.Pin.PULL_UP)
@@ -123,9 +123,20 @@ if __name__ == "__main__":
     encoder_button.set_press_handler(lambda btn: generate_button_state(BUTTON_INDEX_MENU, BUTTON_PRESSED, btn.get_debounced()))
     encoder_button.set_release_handler(lambda btn: generate_button_state(BUTTON_INDEX_MENU, BUTTON_RELEASED, btn.get_debounced())) 
     
-    # CONFIGURE ENCODER
-    encoder: RotaryIRQ = RotaryIRQ(pin_num_clk=config.CFG_ENCODER_CLK_PIN, pin_num_dt=config.CFG_ENCODER_DT_PIN, min_val=encoder_middle_point-encoder_middle_point, max_val=encoder_middle_point*2, reverse=config.CFG_ENCODER_INVERT, range_mode=RotaryIRQ.RANGE_WRAP)
-    encoder.set_current_value(encoder_middle_point)
+    # Capture Pico encoder edges even while an OLED transfer is running.
+    encoder_options = {}
+    if 'rp' in platform:
+        encoder_options = {
+            "pull_up": True, "hard_irq": True, "debounce_us": 2000,
+            "settle_us": 12000,
+        }
+    encoder = RotaryIRQ(
+        pin_num_clk=config.CFG_ENCODER_CLK_PIN,
+        pin_num_dt=config.CFG_ENCODER_DT_PIN,
+        reverse=config.CFG_ENCODER_INVERT,
+        range_mode=RotaryIRQ.RANGE_UNBOUNDED,
+        **encoder_options,
+    )
     # INIT MENU SYSTEM
     
     # ADD RECIPES
@@ -159,6 +170,8 @@ if __name__ == "__main__":
     menu_manager.menu_manager().add_subentries(system_menu)
 
     async def main_task():
+        menu = menu_manager.menu_manager()
+        last_encoder_value = encoder.value()
         
         last_scale_update = helper.millis()
         last_timer_update = helper.millis()
@@ -179,32 +192,28 @@ if __name__ == "__main__":
             await aio.sleep_ms(1)
 
 
-            # QUERY ENCODER AND DETERM USER INTPUT STATE
             current_encoder_value = encoder.value()
-            if current_encoder_value != encoder_middle_point:
-                current_encoder_cmd.value = current_encoder_value
-                
-                if current_encoder_value > encoder_middle_point:
-                    encoder.set_current_value(encoder_middle_point)
+            steps = current_encoder_value - last_encoder_value
+            if steps:
+                last_encoder_value = current_encoder_value
+                if steps > 0:
                     current_encoder_cmd.action = system_command.system_command.NAVIGATION_LEFT
-                    menu_manager.menu_manager().process_user_commands(current_encoder_cmd)
-                elif current_encoder_value < encoder_middle_point:
-                    encoder.set_current_value(encoder_middle_point)
+                else:
                     current_encoder_cmd.action = system_command.system_command.NAVIGATION_RIGHT
-                    menu_manager.menu_manager().process_user_commands(current_encoder_cmd)
-              
+                menu.process_user_commands(current_encoder_cmd, abs(steps))
 
-            # PERIODIC READ OF THE SCALE
-            if  abs(last_scale_update - helper.millis()) > (10/TIME_ELAPSED_DIVIDER):
+            # The main menu ignores scale updates. Never wait for a conversion here.
+            if (menu.current_menu_state == menu.MENU_STATE_ACTIVE
+                    and abs(last_scale_update - helper.millis()) > (10 / TIME_ELAPSED_DIVIDER)
+                    and scale.is_ready()):
                 last_scale_update = helper.millis()
-                # UPDATE SCALE VALUE AND SEND TO PROCESS
-                current_scale_cmd.value = ScaleInterface().get_current_weight()
-                menu_manager.menu_manager().process_system_commands(current_scale_cmd)
+                current_scale_cmd.value = scale.get_current_weight()
+                menu.process_system_commands(current_scale_cmd)
 
             # SYSTEM TICK TO IMPLEMENT TIMERS SUCH AS WAITING FOR X SECONDS IN RECIPES
             if  abs(last_timer_update - helper.millis()) > (1000/TIME_ELAPSED_DIVIDER):
                 current_timertick_cmd.value = abs(last_timer_update - helper.millis())
-                menu_manager.menu_manager().process_system_commands(current_timertick_cmd)
+                menu.process_system_commands(current_timertick_cmd)
                 last_timer_update = helper.millis()
 
     aio.run(main_task())
