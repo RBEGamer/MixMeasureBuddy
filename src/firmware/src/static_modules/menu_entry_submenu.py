@@ -3,6 +3,7 @@ import menu_entry
 import system_command
 from ui import ui
 from ledring import ledring
+from menu_entry_led_count import menu_entry_led_count
 from recipe_updater import recipe_updater
 from menu_manager import menu_manager
 class menu_entry_submenu(menu_entry.menu_entry):
@@ -11,12 +12,13 @@ class menu_entry_submenu(menu_entry.menu_entry):
     MENU_STATE_INACTIVE = 0
     MENU_STATE_ACTIVE = 1
 
-    menu_entires: [menu_entry.menu_entry] = []
     current_active_entry_index: int = -1
     current_menu_state: int = MENU_STATE_INACTIVE
 
     def __init__(self, _submenu_name: str, _submenu_description: str = ""):
         super().__init__(_submenu_name,_submenu_description)
+        self.menu_entires = []
+        self._add_led_count = _submenu_name == "SYSTEM"
 
     def add_subentries(self, _entry: menu_entry.menu_entry):
         self.menu_entires.append(_entry)
@@ -36,6 +38,11 @@ class menu_entry_submenu(menu_entry.menu_entry):
 
     def activate(self):
         print("activate {}".format(self.name))
+
+        # A regular UF2 update keeps the existing main.py on the Pico.
+        if self._add_led_count:
+            self.add_subentries(menu_entry_led_count())
+            self._add_led_count = False
 
         if len(self.menu_entires) <= 0:
             self.teardown()
@@ -101,4 +108,3 @@ class menu_entry_submenu(menu_entry.menu_entry):
     def process_system_commands(self, _system_command: system_command):
         if self.current_menu_state == self.MENU_STATE_ACTIVE:
             self.get_menu_entry().update(_system_command)
-           

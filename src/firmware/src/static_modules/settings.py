@@ -6,6 +6,15 @@ import config
 import os
 from singleton import singleton
 
+LED_COUNT_KEY = "led_count"
+# Keep each NeoPixel transfer short while accepting older custom defaults.
+MAX_LED_COUNT = max(256, config.CFG_NEOPIXEL_LED_COUNT)
+
+
+def valid_led_count(count):
+    return type(count) is int and 1 <= count <= MAX_LED_COUNT
+
+
 class SETTINGS_ENTRIES(object):
     SCALE_CALIBRATION_MIN_VALUE: str = "scale_min"
     SCALE_CALIBRATION_MAX_VALUE: str = "scale_full"
@@ -59,9 +68,22 @@ class settings(object):
         self.create_initial_config()
 
     def create_settings_file(self):
-        settings_dict: dict = {}
-        if not self.SETTINGS_FILENAME in self.list_files():
-            self.write_json_file(self.RECIPE_BASE_DIR + "/" + self.SETTINGS_FILENAME, settings_dict)
+        files = self.list_files()
+        if self.SETTINGS_FILENAME in files:
+            return
+
+        path = self.RECIPE_BASE_DIR + "/" + self.SETTINGS_FILENAME
+        if self.SETTINGS_FILENAME + ".tmp" in files:
+            # FAT can remove the destination before a replacement completes.
+            with open(path + ".tmp", "r") as file:
+                try:
+                    pending = json.loads(file.read())
+                except ValueError:
+                    pending = None
+            if isinstance(pending, dict):
+                os.rename(path + ".tmp", path)
+                return
+        self.write_json_file(path, {})
 
     def create_initial_config(self):
         members = [attr for attr in dir(SETTINGS_ENTRIES) if not callable(getattr(SETTINGS_ENTRIES, attr)) and not attr.startswith("__")]
@@ -146,6 +168,30 @@ class settings(object):
 
     ################ SPECIFIC SETTINGS LOADING FUCTIONS ####################################################
 
+    def get_led_count(self):
+        data = self.load_json_file(self.SETTINGS_FILENAME)
+        count = data.get(LED_COUNT_KEY) if isinstance(data, dict) else None
+        if valid_led_count(count):
+            return count
+        return config.CFG_NEOPIXEL_LED_COUNT
+
+    def set_led_count(self, count):
+        if not valid_led_count(count):
+            raise ValueError("Invalid LED count")
+
+        self.create_settings_file()
+        path = self.RECIPE_BASE_DIR + "/" + self.SETTINGS_FILENAME
+        with open(path, "r") as file:
+            data = json.loads(file.read())
+        if not isinstance(data, dict):
+            raise ValueError("Invalid settings file")
+        current = data.get(LED_COUNT_KEY)
+        if type(current) is int and current == count:
+            return
+
+        data[LED_COUNT_KEY] = count
+        self.write_json_file(path + ".tmp", data)
+        os.rename(path + ".tmp", path)
 
     def save_scale_calibration_values(self, _scale_calibration_0g: float, _scale_calibration_50g: float, _scale_calibration_weight_weight: float = config.CFG_CALIBRATION_WEIGHT_WEIGHT, _scale_invert_factor: float = config.CFG_SCALE_INVERT_WEIGHT_MEASURED_VALUE):
         self.set_settings_entry(SETTINGS_ENTRIES.SCALE_CALIBRATION_MIN_VALUE, _scale_calibration_0g)

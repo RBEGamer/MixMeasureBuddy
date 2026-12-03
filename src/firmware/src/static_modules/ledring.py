@@ -6,6 +6,7 @@ import random
 import helper
 import math
 import time
+from settings import settings, valid_led_count
 from singleton import singleton
 
 @singleton
@@ -68,7 +69,28 @@ class ledring:
     neopixelring: neopixel.NeoPixel = None
    
     def __init__(self):
-        self.neopixelring = neopixel.NeoPixel(machine.Pin(config.CFG_NEOPIXEL_PIN), config.CFG_NEOPIXEL_LED_COUNT)
+        self._pin = machine.Pin(config.CFG_NEOPIXEL_PIN)
+        self.neopixelring = neopixel.NeoPixel(self._pin, settings().get_led_count())
+
+    @property
+    def led_count(self):
+        return self.neopixelring.n
+
+    def set_led_count(self, count):
+        if not valid_led_count(count):
+            raise ValueError("Invalid LED count")
+        if count == self.led_count:
+            settings().set_led_count(count)
+            return
+
+        old_ring = self.neopixelring
+        new_ring = neopixel.NeoPixel(self._pin, count)
+        settings().set_led_count(count)
+        if count < old_ring.n:
+            for index in range(count, old_ring.n):
+                old_ring[index] = (0, 0, 0)
+            old_ring.write()
+        self.neopixelring = new_ring
    
     def clear(self):
         self.set_neopixel_full(
@@ -76,21 +98,22 @@ class ledring:
 
 
     def set_neopixel_spinner(self, _current_segment: int, _no_segment: int, _on_color: float = 0.0, _off_color: float = 0.6):
+        led_count = self.led_count
         if _current_segment < 0:
             _current_segment = 0
         
         if _no_segment <= 0:
-            _no_segment = config.CFG_NEOPIXEL_LED_COUNT / 6
+            _no_segment = led_count / 6
             
         
-        leds_per_segment: int = config.CFG_NEOPIXEL_LED_COUNT / _no_segment
+        leds_per_segment = led_count / _no_segment
         
         on_color = self.hsv_to_rgb([_on_color, config.CFG_NEOPIXEL_MAX_BRIGHTNESS, config.CFG_NEOPIXEL_MAX_BRIGHTNESS])
         off_color = self.hsv_to_rgb([_off_color, config.CFG_NEOPIXEL_MAX_BRIGHTNESS, config.CFG_NEOPIXEL_MAX_BRIGHTNESS])
 
         segment_start = _current_segment * leds_per_segment
         segment_end = (_current_segment + 1) * leds_per_segment
-        for i in range(config.CFG_NEOPIXEL_LED_COUNT):
+        for i in range(led_count):
             self.neopixelring[i] = on_color if segment_start < i < segment_end else off_color
 
         self.neopixelring.write()
@@ -99,22 +122,24 @@ class ledring:
 
     def set_neopixel_percentage(self, _percentage: float, _start_color: float = 0.0, _target_color: float = 0.4, _off_color: float = 0.6, _independent_coloring: bool = False):
         _percentage = min(_percentage, 1.0)
+        led_count = self.led_count
+        start_offset = config.CFG_NEOPIXEL_LED_START_OFFSET * led_count / config.CFG_NEOPIXEL_LED_COUNT
         
-        disp_value: int = int(min([helper.imap(_percentage * 100, 0, 100, 0 , config.CFG_NEOPIXEL_LED_COUNT), config.CFG_NEOPIXEL_LED_COUNT]))
+        disp_value = int(min(helper.imap(_percentage * 100, 0, 100, 0, led_count), led_count))
         #print(disp_value)
         
 
-        color_value: float = helper.fmap(disp_value, 0, config.CFG_NEOPIXEL_LED_COUNT, _start_color , _target_color)
+        color_value = helper.fmap(disp_value, 0, led_count, _start_color, _target_color)
         
         off_color = self.hsv_to_rgb([_off_color, config.CFG_NEOPIXEL_MAX_BRIGHTNESS, config.CFG_NEOPIXEL_MAX_BRIGHTNESS])
             
         
-        for i in range(config.CFG_NEOPIXEL_LED_COUNT):
+        for i in range(led_count):
             
             if _independent_coloring:
-                color_value = helper.fmap(i, 0, config.CFG_NEOPIXEL_LED_COUNT, _start_color , _target_color)
+                color_value = helper.fmap(i, 0, led_count, _start_color, _target_color)
         #    # APPLY START INDEX OFFSET
-            led_index = int((i+config.CFG_NEOPIXEL_LED_START_OFFSET) % config.CFG_NEOPIXEL_LED_COUNT)
+            led_index = int((i + start_offset) % led_count)
         #    # ABOVE TARGET PERCENTAGE SET OFF OR ON LOW COLOR
             if i > disp_value:
                 self.neopixelring[led_index] = (off_color[0], off_color[1], off_color[2])
@@ -143,7 +168,7 @@ class ledring:
 
 if __name__ == "__main__":
     while True:
-        segments: int = config.CFG_NEOPIXEL_LED_COUNT / 5
+        segments = max(1, ledring().led_count // 5)
         for i in range(segments):
             ledring().set_neopixel_spinner(i, segments, ledring().COLOR_PRESET_HSV_H__BLUE, ledring().COLOR_PRESET_HSV_H__PINK)
             time.sleep(0.1)
