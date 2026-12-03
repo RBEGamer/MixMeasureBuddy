@@ -16,7 +16,14 @@ Files:
 - `build_flyer.py`: source for rebuilding the PDF and SVG.
 - `assets/cover_artwork.png`: original illustration, reused from the manual.
 
-## Rebuild
+## Alternate layouts
+
+| Format | Printable PDF | Editable SVG | 300 dpi PNG |
+| --- | --- | --- | --- |
+| 20 × 20 cm square | [PDF](MixMeasureBuddy_Flyer_20x20cm.pdf) | [SVG](MixMeasureBuddy_Flyer_20x20cm.svg) | [PNG](MixMeasureBuddy_Flyer_20x20cm.png) |
+| A4 portrait with a side-by-side headline and illustration | [PDF](MixMeasureBuddy_Flyer_A4_TwoColumn.pdf) | [SVG](MixMeasureBuddy_Flyer_A4_TwoColumn.svg) | [PNG](MixMeasureBuddy_Flyer_A4_TwoColumn.png) |
+
+## Rebuild the original A4 layout
 
 Requires Python 3.10+ and ReportLab. The original artwork must remain in `assets`.
 
